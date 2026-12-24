@@ -5,7 +5,7 @@
 DROP TABLE IF EXISTS resource_resource;
 CREATE TABLE resource_resource
 (
-	id_resource INT DEFAULT 0 NOT NULL,
+	id_resource INT AUTO_INCREMENT NOT NULL,
 	resource_type VARCHAR(255) DEFAULT NULL,
 	resource_name VARCHAR(255) DEFAULT NULL,
 	PRIMARY KEY (id_resource)

@@ -40,6 +40,7 @@ import fr.paris.lutece.util.sql.DAOUtil;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,7 +52,6 @@ import java.util.List;
 public class DatabaseResourceDAO implements IDatabaseResourceDAO
 {
     // Select
-    private static final String SQL_QUERY_NEW_PRIMARY_KEY = " SELECT MAX(id_resource) FROM resource_resource ";
     private static final String SQL_QUERY_SELECT_RESOURCE = " SELECT id_resource, resource_type, resource_name FROM resource_resource ";
     private static final String SQL_QUERY_SELECT_RESOURCE_BY_ID = SQL_QUERY_SELECT_RESOURCE + " WHERE id_resource = ?  ";
     private static final String SQL_QUERY_SELECT_RESOURCE_ID = " SELECT id_resource FROM resource_resource ";
@@ -59,7 +59,7 @@ public class DatabaseResourceDAO implements IDatabaseResourceDAO
     private static final String SQL_QUERY_SELECT_RESOURCE_BY_RESOURCE_TYPE = SQL_QUERY_SELECT_RESOURCE + " WHERE resource_type = ? ";
 
     // Update, insert, delete
-    private static final String SQL_QUERY_INSERT_RESOURCE = " INSERT INTO resource_resource( id_resource, resource_type, resource_name ) VALUES (?,?,?) ";
+    private static final String SQL_QUERY_INSERT_RESOURCE = " INSERT INTO resource_resource( resource_type, resource_name ) VALUES (?,?) ";
     private static final String SQL_QUERY_UPDATE_RESOURCE = " UPDATE resource_resource SET resource_type = ?, resource_name = ? WHERE id_resource = ? ";
     private static final String SQL_QUERY_DELETE_RESOURCE = " DELETE FROM resource_resource WHERE id_resource = ? ";
 
@@ -72,48 +72,22 @@ public class DatabaseResourceDAO implements IDatabaseResourceDAO
     private static final String CONSTANT_CLOSE_PARENTHESIS = ")";
 
     /**
-     * Get a new primary key. This method should only be called by synchronized methods
-     * 
-     * @param plugin
-     *            The plugin
-     * @return The new value of the primary key
-     */
-    private int newPrimaryKey( Plugin plugin )
-    {
-        int nRes;
-        try ( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_NEW_PRIMARY_KEY, plugin ) )
-        {
-            daoUtil.executeQuery( );
-
-            if ( daoUtil.next( ) )
-            {
-                nRes = daoUtil.getInt( 1 ) + 1;
-            }
-            else
-            {
-                nRes = 1;
-            }
-        }
-
-        return nRes;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Override
-    public synchronized void insert( DatabaseResource resource, Plugin plugin )
+    public void insert( DatabaseResource resource, Plugin plugin )
     {
-        int nId = newPrimaryKey( plugin );
-        resource.setIdResource( nId );
-
-        try ( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT_RESOURCE, plugin ) )
+        try ( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT_RESOURCE, Statement.RETURN_GENERATED_KEYS, plugin ) )
         {
             int nIndex = 1;
-            daoUtil.setInt( nIndex++, nId );
             daoUtil.setString( nIndex++, resource.getResourceType( ) );
             daoUtil.setString( nIndex, resource.getResourceName( ) );
             daoUtil.executeUpdate( );
+
+            if ( daoUtil.nextGeneratedKey( ) )
+            {
+                resource.setIdResource( daoUtil.getGeneratedKeyInt( 1 ) );
+            }
         }
     }
 
