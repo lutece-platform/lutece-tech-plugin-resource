@@ -34,7 +34,8 @@
 package fr.paris.lutece.plugins.resource.business.database;
 
 import fr.paris.lutece.portal.service.plugin.Plugin;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.sql.DAOUtil;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -51,6 +52,7 @@ import java.util.List;
 @Named( IDatabaseResourceDAO.BEAN_NAME )
 public class DatabaseResourceDAO implements IDatabaseResourceDAO
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     // Select
     private static final String SQL_QUERY_SELECT_RESOURCE = " SELECT id_resource, resource_type, resource_name FROM resource_resource ";
     private static final String SQL_QUERY_SELECT_RESOURCE_BY_ID = SQL_QUERY_SELECT_RESOURCE + " WHERE id_resource = ?  ";
@@ -110,7 +112,7 @@ public class DatabaseResourceDAO implements IDatabaseResourceDAO
             }
             catch( NumberFormatException e )
             {
-                AppLogService.error( e.getMessage( ), e );
+                LOGGER.error( "The id of the resource to update is not a number, the resource is not updated", e );
             }
         }
     }

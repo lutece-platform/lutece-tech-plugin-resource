@@ -34,7 +34,8 @@
 package fr.paris.lutece.plugins.resource.business.database;
 
 import fr.paris.lutece.plugins.resource.business.IResourceType;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 
@@ -47,6 +48,7 @@ import jakarta.validation.constraints.Size;
  */
 public class DatabaseResourceType implements IResourceType, Serializable, Cloneable
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final long serialVersionUID = -3153534135959473655L;
     @NotEmpty( message = "#i18n{resource.model.entity.databaseResourceType.attribute.resourceTypeName.notEmpty}" )
     @Size( max = 255, message = "#i18n{resource.model.entity.databaseResourceType.attribute.resourceTypeName.size}" )
@@ -108,7 +110,7 @@ public class DatabaseResourceType implements IResourceType, Serializable, Clonea
         }
         catch( CloneNotSupportedException e )
         {
-            AppLogService.error( e.getMessage( ), e );
+            LOGGER.error( "A resource type cannot be cloned", e );
         }
 
         return null;

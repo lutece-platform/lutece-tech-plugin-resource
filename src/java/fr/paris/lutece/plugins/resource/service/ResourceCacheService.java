@@ -34,7 +34,9 @@
 package fr.paris.lutece.plugins.resource.service;
 
 import fr.paris.lutece.portal.service.cache.AbstractCacheableService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -45,6 +47,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class ResourceCacheService extends AbstractCacheableService<String, Object>
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
+    // once, then counted: a cache is used at each page
+    private static final RepeatedErrorLog CACHE_ERRORS = new RepeatedErrorLog( LOGGER );
     private static final String CACHE_SERVICE_NAME = "resource.resourceCacheService";
     private static final String CACHE_KEY_RESOURCE_TYPE_PROVIDER = "resource.provider.resourceType.";
     private static final String CACHE_KEY_RESOURCE_TYPE_LIST = "resource.resourceTypes.list";
@@ -71,7 +76,7 @@ public class ResourceCacheService extends AbstractCacheableService<String, Objec
         }
         catch( RuntimeException e )
         {
-            AppLogService.error( "Cache put error for key {}", key, e );
+            CACHE_ERRORS.error( "put", "The cache of the resources cannot be written", e );
         }
     }
 
@@ -87,7 +92,7 @@ public class ResourceCacheService extends AbstractCacheableService<String, Objec
         }
         catch( RuntimeException e )
         {
-            AppLogService.error( "Cache get error for key {}", key, e );
+            CACHE_ERRORS.error( "get", "The cache of the resources cannot be read", e );
         }
 
         return null;
@@ -106,7 +111,7 @@ public class ResourceCacheService extends AbstractCacheableService<String, Objec
         }
         catch( RuntimeException e )
         {
-            AppLogService.error( "Cache remove error for key {}", key, e );
+            CACHE_ERRORS.error( "remove", "The cache of the resources cannot be cleared", e );
         }
 
         return false;
